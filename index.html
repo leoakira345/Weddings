@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Weddings - Marriage Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Home Screen -->
+        <div id="homeScreen" class="screen active">
+            <h1>💑 Our Weddings</h1>
+            <p class="subtitle">A Beautiful Journey to Forever</p>
+            <div class="role-selection">
+                <div class="role-btn boy" onclick="selectRole('groom')">
+                    <div class="role-icon">🤵</div>
+                    <div>I'm the Groom</div>
+                </div>
+                <div class="role-btn girl" onclick="selectRole('bride')">
+                    <div class="role-icon">👰</div>
+                    <div>I'm the Bride</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registration Screen -->
+        <div id="registrationScreen" class="screen">
+            <h2 id="registrationTitle">Groom Registration</h2>
+            <form id="registrationForm" onsubmit="handleRegistration(event)">
+                <div class="form-group">
+                    <label for="userName">Your Full Name *</label>
+                    <input type="text" id="userName" required>
+                </div>
+                <div class="form-group">
+                    <label for="userAddress">Your Address *</label>
+                    <input type="text" id="userAddress" required>
+                </div>
+                <div class="form-group">
+                    <label id="partnerLabel">Bride's Name *</label>
+                    <input type="text" id="partnerName" required>
+                </div>
+                <button type="submit" class="btn-primary">Continue</button>
+            </form>
+        </div>
+
+        <!-- Code Display Screen -->
+        <div id="codeScreen" class="screen">
+            <h2>Your Wedding Code</h2>
+            <div class="code-display">
+                <h3>Share this code with your partner:</h3>
+                <div class="code-value" id="displayCode"></div>
+                <p class="code-instruction">They need to enter this code to join your ceremony</p>
+            </div>
+            <div class="form-group">
+                <label>Or enter your partner's code:</label>
+                <input type="text" id="partnerCodeInput" placeholder="Enter code here">
+                <button onclick="enterPartnerCode()" class="btn-secondary">Join Ceremony</button>
+            </div>
+            <button onclick="waitForPartner()" class="btn-primary">Wait for Partner</button>
+        </div>
+
+        <!-- Questions Screen -->
+        <div id="questionsScreen" class="screen">
+            <div class="code-display-top">
+                <p class="code-reminder">Your Wedding Code: <span id="codeAtTop"></span></p>
+                <p class="code-share-text">Share this code with your partner</p>
+            </div>
+            <div class="progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="question-section">
+                <h3 class="question" id="questionText"></h3>
+                <div class="form-group">
+                    <textarea id="answerInput" placeholder="Type your heartfelt answer here..."></textarea>
+                </div>
+                <button onclick="submitAnswer()" class="btn-primary" id="submitBtn">Submit Answer</button>
+            </div>
+        </div>
+
+        <!-- Waiting Screen -->
+        <div id="waitingScreen" class="screen">
+            <div class="waiting-animation">
+                <div class="code-display-top" style="margin-bottom: 30px;">
+                    <p class="code-reminder">Your Wedding Code: <span id="codeAtWaiting"></span></p>
+                    <p class="code-share-text">Share this code with your partner if you haven't already</p>
+                </div>
+                <div class="hearts">
+                    <span>❤️</span>
+                    <span>💕</span>
+                    <span>💖</span>
+                </div>
+                <h2>Waiting for your partner...</h2>
+                <p>They're answering their questions</p>
+                <div class="loader"></div>
+            </div>
+        </div>
+
+        <!-- Certificate Screen -->
+        <div id="certificateScreen" class="screen">
+            <div class="certificate" id="certificate">
+                <div class="cert-header">
+                    <div class="cert-ornament">✦</div>
+                    <h1 class="cert-title">Marriage Certificate</h1>
+                    <p class="cert-subtitle">Certificate of Holy Matrimony</p>
+                    <div class="cert-ornament">✦</div>
+                </div>
+                
+                <div class="cert-body">
+                    <p class="cert-text">This is to certify that</p>
+                    <p class="cert-names" id="groomNameCert"></p>
+                    <p class="cert-text">and</p>
+                    <p class="cert-names" id="brideNameCert"></p>
+                    <p class="cert-text">were united in marriage on</p>
+                    <p class="cert-date" id="marriageDate"></p>
+                </div>
+
+                <div class="cert-details">
+                    <div class="detail-row">
+                        <span class="detail-label">Groom's Address:</span>
+                        <span class="detail-value" id="groomAddressCert"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Bride's Address:</span>
+                        <span class="detail-value" id="brideAddressCert"></span>
+                    </div>
+                </div>
+
+                <div class="cert-vows">
+                    <p class="vow-title">Both parties have agreed to:</p>
+                    <ul class="vow-list">
+                        <li>Love and cherish each other</li>
+                        <li>Care for one another in all circumstances</li>
+                        <li>Keep each other happy and fulfilled</li>
+                        <li>Take care of each other's wellbeing</li>
+                        <li>Honor their commitment as husband and wife</li>
+                    </ul>
+                </div>
+
+                <div class="cert-signatures">
+                    <div class="signature-box">
+                        <div class="signature-line"></div>
+                        <p class="signature-label">Groom's Signature</p>
+                        <p class="signature-name" id="groomSigName"></p>
+                    </div>
+                    <div class="signature-box">
+                        <div class="signature-line"></div>
+                        <p class="signature-label">Bride's Signature</p>
+                        <p class="signature-name" id="brideSigName"></p>
+                    </div>
+                </div>
+
+                <div class="cert-seal">
+                    <div class="seal">
+                        <div class="seal-inner">
+                            <p>OFFICIAL</p>
+                            <p>SEAL</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cert-footer">
+                    <p>Certificate ID: <span id="certificateId"></span></p>
+                    <p class="cert-message">May your love grow stronger with each passing day</p>
+                </div>
+            </div>
+            <button onclick="downloadCertificate()" class="btn-primary">Download Certificate as Image</button>
+            <button onclick="downloadCertificatePDF()" class="btn-secondary" style="margin-top: 10px;">Download Certificate as PDF</button>
+        </div>
+
+        <!-- Failed Screen -->
+        <div id="failedScreen" class="screen">
+            <div class="failed-message">
+                <div class="failed-icon">💔</div>
+                <h2>Marriage Ceremony Incomplete</h2>
+                <p id="failureReason">Unfortunately, the ceremony could not be completed.</p>
+                <p class="failed-subtext">Both partners must agree to all commitments for the marriage to proceed.</p>
+                <button onclick="location.reload()" class="btn-primary">Start Over</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
