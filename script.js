@@ -1,6 +1,11 @@
+// API Configuration - automatically uses correct URL
+const API_BASE_URL = window.location.hostname === 'localhost' 
+    ? 'http://localhost:3000' 
+    : 'https://weddings-1.onrender.com';
+
 // Game state
 let gameState = {
-    userRole: '', // 'groom' or 'bride'
+    userRole: '',
     userName: '',
     userAddress: '',
     partnerName: '',
@@ -82,7 +87,7 @@ async function saveUserData() {
     };
     
     try {
-        const response = await fetch('http://localhost:3000/api/register', {
+        const response = await fetch(`${API_BASE_URL}/api/register`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data)
@@ -91,7 +96,7 @@ async function saveUserData() {
         console.log('User registered:', result);
     } catch (error) {
         console.error('Error saving user data:', error);
-        alert('Unable to connect to server. Please make sure the server is running on http://localhost:3000');
+        alert('Unable to connect to server. Please try again.');
     }
 }
 
@@ -105,14 +110,14 @@ async function enterPartnerCode() {
     }
     
     try {
-        const response = await fetch(`http://localhost:3000/api/user/${partnerCode}`);
+        const response = await fetch(`${API_BASE_URL}/api/user/${partnerCode}`);
         const partnerData = await response.json();
         
         if (partnerData.success) {
             gameState.partnerCode = partnerCode;
             
             // Link the partners
-            await fetch('http://localhost:3000/api/link', {
+            await fetch(`${API_BASE_URL}/api/link`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -121,7 +126,7 @@ async function enterPartnerCode() {
                 })
             });
             
-            // Start questions immediately - no waiting
+            // Start questions immediately
             startQuestions();
         } else {
             alert('Invalid code or partner not found. Please check the code and try again.');
@@ -134,7 +139,6 @@ async function enterPartnerCode() {
 
 // Start questions immediately without waiting
 function waitForPartner() {
-    // Just start the questions - no need to wait
     startQuestions();
 }
 
@@ -144,7 +148,6 @@ function startQuestions() {
     gameState.answers = [];
     showScreen('questionsScreen');
     
-    // Display the code at the top
     document.getElementById('codeAtTop').textContent = gameState.userCode;
     
     displayQuestion();
@@ -167,7 +170,6 @@ function submitAnswer() {
         return;
     }
     
-    // Check for negative responses
     const isLastQuestion = gameState.currentQuestion === questions.length - 1;
     const isNegative = checkNegativeAnswer(answer, isLastQuestion);
     
@@ -179,7 +181,6 @@ function submitAnswer() {
     gameState.answers.push(answer);
     gameState.currentQuestion++;
     
-    // Check if all questions are completed
     if (gameState.currentQuestion >= questions.length) {
         submitAllAnswers();
     } else {
@@ -192,7 +193,6 @@ function checkNegativeAnswer(answer, isLastQuestion) {
     const lowerAnswer = answer.toLowerCase();
     const negativeWords = ['no', "don't", "won't", "cannot", "can't", "never", "refuse", "disagree"];
     
-    // For the last question (marriage commitment), be more strict
     if (isLastQuestion) {
         const positiveWords = ['yes', 'i do', 'of course', 'definitely', 'absolutely', 'agree', 'accept'];
         const hasPositive = positiveWords.some(word => lowerAnswer.includes(word));
@@ -202,7 +202,6 @@ function checkNegativeAnswer(answer, isLastQuestion) {
             return true;
         }
     } else {
-        // For other questions, check for strong negative indicators
         if (negativeWords.some(word => lowerAnswer.startsWith(word))) {
             return true;
         }
@@ -214,7 +213,7 @@ function checkNegativeAnswer(answer, isLastQuestion) {
 // Submit all answers to server
 async function submitAllAnswers() {
     try {
-        await fetch('http://localhost:3000/api/submit-answers', {
+        await fetch(`${API_BASE_URL}/api/submit-answers`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -223,10 +222,8 @@ async function submitAllAnswers() {
             })
         });
         
-        // Show waiting screen and display code
         showScreen('waitingScreen');
         
-        // Make sure element exists before setting text
         const codeElement = document.getElementById('codeAtWaiting');
         if (codeElement) {
             codeElement.textContent = gameState.userCode;
@@ -243,18 +240,16 @@ async function submitAllAnswers() {
 async function checkForCertificate() {
     const interval = setInterval(async () => {
         try {
-            const response = await fetch(`http://localhost:3000/api/user/${gameState.userCode}`);
+            const response = await fetch(`${API_BASE_URL}/api/user/${gameState.userCode}`);
             const data = await response.json();
             
             if (data.success && data.user.partnerCode) {
-                // Check if partner exists and completed
-                const partnerResponse = await fetch(`http://localhost:3000/api/user/${data.user.partnerCode}`);
+                const partnerResponse = await fetch(`${API_BASE_URL}/api/user/${data.user.partnerCode}`);
                 const partnerData = await partnerResponse.json();
                 
                 if (partnerData.success && partnerData.user.completed) {
                     clearInterval(interval);
                     
-                    // Check if either partner failed
                     if (data.user.failed || partnerData.user.failed) {
                         failCeremony('One of the partners did not agree to all commitments.');
                     } else {
@@ -270,7 +265,6 @@ async function checkForCertificate() {
 
 // Generate marriage certificate
 function generateCertificate(user1, user2) {
-    // Determine groom and bride
     const groom = user1.role === 'groom' ? user1 : user2;
     const bride = user1.role === 'bride' ? user1 : user2;
     
@@ -297,9 +291,8 @@ function generateCertificate(user1, user2) {
 async function failCeremony(reason) {
     document.getElementById('failureReason').textContent = reason;
     
-    // Mark as failed on server
     try {
-        await fetch('http://localhost:3000/api/fail-ceremony', {
+        await fetch(`${API_BASE_URL}/api/fail-ceremony`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ code: gameState.userCode })
@@ -314,7 +307,6 @@ async function failCeremony(reason) {
 // Download certificate as image
 async function downloadCertificate() {
     try {
-        // Use html2canvas library from CDN
         const script = document.createElement('script');
         script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
         document.head.appendChild(script);
@@ -327,7 +319,6 @@ async function downloadCertificate() {
                 logging: false
             });
             
-            // Convert to image and download
             const link = document.createElement('a');
             link.download = `Marriage_Certificate_${gameState.ceremonyId}.png`;
             link.href = canvas.toDataURL('image/png');
@@ -342,7 +333,6 @@ async function downloadCertificate() {
 // Download certificate as PDF
 async function downloadCertificatePDF() {
     try {
-        // Load required libraries
         const html2canvasScript = document.createElement('script');
         html2canvasScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
         document.head.appendChild(html2canvasScript);
@@ -368,7 +358,7 @@ async function downloadCertificatePDF() {
                     format: 'a4'
                 });
                 
-                const imgWidth = 210; // A4 width in mm
+                const imgWidth = 210;
                 const imgHeight = (canvas.height * imgWidth) / canvas.width;
                 
                 pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
@@ -377,6 +367,6 @@ async function downloadCertificatePDF() {
         };
     } catch (error) {
         console.error('Error downloading PDF:', error);
-        alert('Unable to download PDF. Please try the image option or use browser print.');
+        alert('Unable to download PDF. Please try the PDF option or use browser print.');
     }
 }
